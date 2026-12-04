@@ -28,6 +28,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           unityVersion: 2022.3.20f1
+          customImage: unityci/editor:ubuntu-2022.3.20f1-base-3
 
       - name: Build APK
         uses: game-ci/unity-builder@v4
@@ -37,6 +38,8 @@ jobs:
         with:
           targetPlatform: Android
           unityVersion: 2022.3.20f1
+          # Android 构建镜像：必须用 android 后缀（-3 为 GameCI 当前镜像版本）
+          customImage: unityci/editor:ubuntu-2022.3.20f1-android-3
           buildName: XfanHorror
           versioning: Semantic
 
@@ -52,3 +55,6 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.20f1
+          customImage: unityci/editor:ubuntu-2022.3.20f1-base-3
