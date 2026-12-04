@@ -21,15 +21,10 @@ jobs:
           key: Library-XfanHorror-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-XfanHorror-
 
-      - name: Activate Unity Personal license
-        uses: game-ci/unity-activate@v2
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: 2022.3.20f1
-          customImage: unityci/editor:ubuntu-2022.3.20f1-base-3
-
+      # unity-builder@v4 会自动用 UNITY_EMAIL/UNITY_PASSWORD 激活 Personal 许可证。
+      # 不使用 unity-activate / unity-return-license：它们的 v2 版本硬编码了
+      # 已从 Docker Hub 下架的 -1 结尾镜像 tag，必然报 not found。
+      # Personal 许可证是免费的，无需归还。
       - name: Build APK
         uses: game-ci/unity-builder@v4
         env:
@@ -38,8 +33,6 @@ jobs:
         with:
           targetPlatform: Android
           unityVersion: 2022.3.20f1
-          # Android 构建镜像：必须用 android 后缀（-3 为 GameCI 当前镜像版本）
-          customImage: unityci/editor:ubuntu-2022.3.20f1-android-3
           buildName: XfanHorror
           versioning: Semantic
 
@@ -48,13 +41,3 @@ jobs:
         with:
           name: XfanHorror-Android
           path: build/Android/*.apk
-
-      - name: Return license
-        if: always()
-        uses: game-ci/unity-return-license@v2
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          unityVersion: 2022.3.20f1
-          customImage: unityci/editor:ubuntu-2022.3.20f1-base-3
