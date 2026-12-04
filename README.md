@@ -10,13 +10,19 @@ GameCI 需要 Unity 许可证，仓库 Settings → Secrets and variables → Ac
 2. `UNITY_PASSWORD` — Unity 账号密码
 3. `UNITY_LICENSE` — 许可证文件内容
 
-获取 UNITY_LICENSE（两种方式任选其一）：
+获取 UNITY_LICENSE（唯一可行方式，绕过废弃的官方 action）：
+1. 打开仓库 Actions → 手动运行「生成 Unity .alf 激活请求文件」(`.github/workflows/generate-alf.yml`)
+2. 运行完成后从 Artifacts 下载 `UnityActivationFile`，解压得到 `Unity_v2022.3.xxxx.alf`
+3. 用浏览器打开 https://license.unity3d.com/manual ，登录 Unity 账号，上传 `.alf`
+4. 选 Personal（若选项被隐藏：右键页面→检查→删除 `<div class="option option-personal" style="display: none;">` 里的 `display: none;`）
+5. 下载 `.ulf` 文件，用文本编辑器打开，复制全文
+6. 仓库 Settings → Secrets and variables → Actions → 新建 3 个 Secret：
+   - `UNITY_LICENSE` = `.ulf` 全文
+   - `UNITY_EMAIL` = 你的 Unity 账号邮箱
+   - `UNITY_PASSWORD` = 你的 Unity 账号密码
+7. 手动触发「Build Android APK」构建
 
-方式 A（GameCI v4 推荐，最简单）：在你自己的电脑装 Unity Hub，登录 Unity 账号，Preferences → Licenses → Add → Get a free personal license，激活后找到 `.ulf` 文件（Windows: `C:\ProgramData\Unity\Unity_lic.ulf` / Mac: `/Library/Application Support/Unity/Unity_lic.ulf` / Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`），把全文粘贴为 Secret `UNITY_LICENSE`。复制后退出 Unity Hub 登录以归还席位。
-
-方式 B（网页版手动激活）：推送工程到 GitHub → Actions 页面手动运行「获取 Unity .alf 激活文件」(`.github/workflows/activation.yml`) → 从 Artifacts 下载 `UnityActivationFile` → 解压得到 `.alf` → 打开 https://license.unity3d.com/manual 上传，选 Personal → 下载 `.ulf` → 全文粘贴为 Secret `UNITY_LICENSE`。如果 Personal 选项不可见，用浏览器开发者工具删除该选项的 `display: none` 样式即可。
-
-> `.alf` 文件绑定生成它的机器指纹，必须通过上述 GitHub Actions 生成；无法在 ARM 容器里伪造。若 activation action 因 GameCI v4 废弃而失败，直接用方式 A。
+> 说明：`.alf` 绑定 CI 机器硬件指纹，只能由上述 workflow 生成；builder v4 要求 .ulf 内容（提取 serial），仅邮箱密码不够。
 
 配置好 Secret 后，触发 `build.yml`（推送或手动），云端构建 APK，产物在 Artifacts。
 
