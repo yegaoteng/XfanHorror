@@ -1,0 +1,30 @@
+name: 生成 Unity .alf 激活请求文件
+
+# 用正确的 base-3 镜像直接生成 .alf（绕过废弃的 unity-request-activation-file action）
+# 运行后从 Artifacts 下载 UnityActivationFile.zip，解压得到 .alf，
+# 上传到 https://license.unity3d.com/manual 选 Personal，下载 .ulf，
+# 把 .ulf 全文配置为仓库 Secret UNITY_LICENSE，然后触发 build.yml。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate-alf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate activation file
+        run: |
+          docker pull unityci/editor:ubuntu-2022.3.20f1-base-3
+          docker run \
+            -v $PWD/alf:/alf \
+            unityci/editor:ubuntu-2022.3.20f1-base-3 \
+            bash -c 'unity-editor -logFile /dev/stdout -createManualActivationFile || true; ls -la; cp Unity_*.alf /alf/ 2>/dev/null || find / -name "Unity_*.alf" -maxdepth 3 -exec cp {} /alf/ \;'
+
+      - name: Show result
+        run: ls -la $PWD/alf/
+
+      - name: Upload activation file
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnityActivationFile
+          path: alf/*.alf
